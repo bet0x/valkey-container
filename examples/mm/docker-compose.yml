@@ -6,6 +6,11 @@
 # The "mesh" service connects each node to the other two nodes one time (REPLICAOF ADD).
 # Each node keeps its upstreams in its volume, so a node that restarts connects again by itself.
 # The nodes have fixed addresses: a node is known to its peers by its address.
+# Each node has a fixed origin ID (multi-master-origin-id, 40 hexadecimal characters). The peers
+# know the writes of a node by this ID, so it must not change for the life of the node, and each
+# node must have a different ID. Make your own IDs with `openssl rand -hex 20`, or set
+# NODE1_ORIGIN_ID, NODE2_ORIGIN_ID and NODE3_ORIGIN_ID. Do not change the ID of a node that has
+# data: the peers then keep the old ID as a member that does not answer.
 name: valkey-mm
 
 x-node: &node
@@ -24,6 +29,7 @@ services:
   node1:
     <<: *node
     hostname: node1
+    command: ["valkey-server", "/etc/valkey/valkey.conf", "--multi-master-origin-id", "${NODE1_ORIGIN_ID:-2edb900834144f2128f3d803c6a4974d5cd29cd7}"]
     networks:
       mm:
         ipv4_address: 10.79.0.11
@@ -35,6 +41,7 @@ services:
   node2:
     <<: *node
     hostname: node2
+    command: ["valkey-server", "/etc/valkey/valkey.conf", "--multi-master-origin-id", "${NODE2_ORIGIN_ID:-a408f223b54635b97e31b1577e896f8b2c88abb8}"]
     networks:
       mm:
         ipv4_address: 10.79.0.12
@@ -46,6 +53,7 @@ services:
   node3:
     <<: *node
     hostname: node3
+    command: ["valkey-server", "/etc/valkey/valkey.conf", "--multi-master-origin-id", "${NODE3_ORIGIN_ID:-30b7409b7064c045bc4e4794264e49636651bd00}"]
     networks:
       mm:
         ipv4_address: 10.79.0.13

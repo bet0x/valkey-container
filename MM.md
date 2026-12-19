@@ -64,8 +64,15 @@ Each node shows `mm_status:ok` and `mm_synced:1` when it is connected to its two
 repair that waits. `mm_digest` is the convergence check: it is the same on all nodes when they converged (it does
 not have the values of strings and list elements). The healthcheck of each node is `mm_ready:1`.
 
-A node keeps its origin ID and its upstreams in its volume (`mm-node.local`, `repl-masters.local`). A node that stops
-connects again when it starts and gets the writes of the other nodes:
+Each node of the example has a fixed origin ID (`multi-master-origin-id` on its command line). The peers know the
+writes of a node by this ID, so it must stay the same for the life of the node, and each node must have a different
+ID. Make your own IDs with `openssl rand -hex 20` (or set `NODE1_ORIGIN_ID`, `NODE2_ORIGIN_ID`, `NODE3_ORIGIN_ID`).
+Without a fixed ID a node uses the ID of its RDB file or of its AOF base, or a new random ID if it has neither: a
+node without persistence, or with AOF without an RDB preamble, gets a new ID at each restart, and its peers keep the
+old ID as a member that does not answer. Do not change the ID of a node that already has data.
+
+A node keeps its upstreams in its volume (`repl-masters.local`). A node that stops connects again when it starts and
+gets the writes of the other nodes:
 
 ```sh
 docker compose -f examples/mm/docker-compose.yml stop node2
