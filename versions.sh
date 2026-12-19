@@ -18,9 +18,24 @@ export debian
 
 cd "$(dirname "$(readlink -f "$BASH_SOURCE")")"
 
+# an entry with "commit" is a build of a fork at a pinned commit (for example "mm"): it is not in the
+# Valkey hashes file, so this script keeps its source, commit, url and sha256 and only updates the base images
+pinned="$(jq -c 'with_entries(select(.value.commit))' versions.json)"
+
 versions=( "$@" )
 if [ ${#versions[@]} -eq 0 ]; then
-	versions=( */ )
+	versions=()
+	for dir in */; do
+		dir="${dir%/}"
+		# only the version directories ("X.Y", "X.Y-rc", "unstable") and the pinned entries, not other directories such as "examples"
+		if [[ "$dir" =~ ^([0-9]+[.][0-9]+(-rc)?|unstable)$ ]] || jq -e --arg v "$dir" 'has($v)' <<<"$pinned" > /dev/null; then
+			versions+=( "$dir" )
+		fi
+	done
+	# a pinned entry whose directory does not exist yet ("apply-templates.sh" makes it)
+	for pin in $(jq -r 'keys[]' <<<"$pinned"); do
+		[ -d "$pin" ] || versions+=( "$pin" )
+	done
 	json='{}'
 else
 	json="$(< versions.json)"
@@ -57,6 +72,16 @@ packages="$(
 
 for version in "${versions[@]}"; do
 	export version rcVersion="${version%-rc}"
+	if jq -e 'has(env.version)' <<<"$pinned" > /dev/null; then
+		echo "$version: $(jq <<<"$pinned" -r '.[env.version].version') (pinned)"
+		json="$(jq <<<"$json" -c --argjson pinned "$pinned" '
+			.[env.version] = ($pinned[env.version] + {
+				debian: { version: env.debian },
+				alpine: { version: env.alpine },
+			})
+		')"
+		continue
+	fi
 	if [ "$version" = "unstable" ]; then
 		doc="$(
 			jq <<<"$packages" -c '

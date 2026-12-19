@@ -1,0 +1,84 @@
+# Three multi-master nodes in a full mesh. See MM.md at the top of the repository.
+#
+#   docker compose -f examples/mm/docker-compose.yml up -d
+#   valkey-cli -p 7901 SET k v ; valkey-cli -p 7902 GET k
+#
+# The "mesh" service connects each node to the other two nodes one time (REPLICAOF ADD).
+# Each node keeps its upstreams in its volume, so a node that restarts connects again by itself.
+# The nodes have fixed addresses: a node is known to its peers by its address.
+name: valkey-mm
+
+x-node: &node
+  image: ${VALKEY_MM_IMAGE:-valkey-mm:latest}
+  command: ["valkey-server", "/etc/valkey/valkey.conf"]
+  restart: unless-stopped
+  # time for the shutdown to write the data and the multi-master state
+  stop_grace_period: 30s
+  healthcheck:
+    test: ["CMD-SHELL", "valkey-cli INFO multimaster | grep -q '^mm_ready:1'"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+
+services:
+  node1:
+    <<: *node
+    hostname: node1
+    networks:
+      mm:
+        ipv4_address: 10.79.0.11
+    ports: ["127.0.0.1:7901:6379"]
+    volumes:
+      - ./valkey.conf:/etc/valkey/valkey.conf:ro
+      - node1-data:/data
+
+  node2:
+    <<: *node
+    hostname: node2
+    networks:
+      mm:
+        ipv4_address: 10.79.0.12
+    ports: ["127.0.0.1:7902:6379"]
+    volumes:
+      - ./valkey.conf:/etc/valkey/valkey.conf:ro
+      - node2-data:/data
+
+  node3:
+    <<: *node
+    hostname: node3
+    networks:
+      mm:
+        ipv4_address: 10.79.0.13
+    ports: ["127.0.0.1:7903:6379"]
+    volumes:
+      - ./valkey.conf:/etc/valkey/valkey.conf:ro
+      - node3-data:/data
+
+  mesh:
+    image: ${VALKEY_MM_IMAGE:-valkey-mm:latest}
+    restart: "no"
+    depends_on:
+      node1: { condition: service_healthy }
+      node2: { condition: service_healthy }
+      node3: { condition: service_healthy }
+    networks: [mm]
+    entrypoint: ["sh", "-euc"]
+    command:
+      - |
+        for node in 10.79.0.11 10.79.0.12 10.79.0.13; do
+          for peer in 10.79.0.11 10.79.0.12 10.79.0.13; do
+            [ "$$node" = "$$peer" ] && continue
+            echo "$$node: REPLICAOF ADD $$peer 6379: $$(valkey-cli -h $$node REPLICAOF ADD $$peer 6379)"
+          done
+        done
+
+networks:
+  mm:
+    ipam:
+      config:
+        - subnet: 10.79.0.0/24
+
+volumes:
+  node1-data:
+  node2-data:
+  node3-data:

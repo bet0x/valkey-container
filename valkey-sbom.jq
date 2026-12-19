@@ -13,7 +13,8 @@
 #     params: {
 #         "foo": "bar"
 #     },
-#     licenses: ["packageLicense" ... ]
+#     licenses: ["packageLicense" ... ],
+#     supplier: "Organization: ..." (optional, default "Organization: The Valkey Project")
 # }
 # output: object
 #
@@ -37,8 +38,10 @@ def _cpe_version_update:
 
 def valkey_sbom:
 	# "unstable" is a moving target with no corresponding NVD release, so a CPE
-	# built from it would be a fabricated identifier that matches nothing.
-	(if .version == "unstable" then null else (.version | _cpe_version_update) end) as $cpe
+	# built from it would be a fabricated identifier that matches nothing. The
+	# same holds for a build of a fork at a commit (a version such as
+	# "mm-0f3cdac95"): only a release version gets a CPE.
+	(if .version | test("^[0-9]+([.][0-9]+)*(-rc[0-9]+)?$") then (.version | _cpe_version_update) else null end) as $cpe
 	| {
 		spdxVersion: "SPDX-2.3",
 		dataLicense: "CC0-1.0",
@@ -66,7 +69,7 @@ def valkey_sbom:
 				name: .name,
 				versionInfo: .version,
 				SPDXID: ("SPDXRef-Package--" + .name),
-				supplier: "Organization: The Valkey Project",
+				supplier: (.supplier // "Organization: The Valkey Project"),
 				downloadLocation: (.downloadLocation // "NOASSERTION"),
 				filesAnalyzed: false,
 				externalRefs: ([

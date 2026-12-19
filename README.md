@@ -5,6 +5,16 @@ This Project is the Git repo of Valkey "Official Images" on [Dockerhub](https://
 The Project is now maintained by [the Valkey Community](https://github.com/valkey-io/valkey/)
 and it was forked from [docker-library/redis](https://github.com/docker-library/redis).
 
+## Multi-master image (mm)
+
+The `mm` directory builds an image of the multi-master port of Valkey (https://github.com/bet0x/valkey) at a pinned
+commit, from the same template. `examples/mm/docker-compose.yml` starts a mesh of three nodes. See [MM.md](MM.md).
+
+```sh
+docker build -t valkey-mm:latest mm/debian
+docker compose -f examples/mm/docker-compose.yml up -d
+```
+
 ## When should you build and publish new Docker Image?
 
 You should build and publish a new Docker Image after a new major, minor or patch version of Valkey is released on the [main Valkey repository](https://github.com/valkey-io/valkey).

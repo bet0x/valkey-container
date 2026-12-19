@@ -75,5 +75,19 @@
     "alpine": {
       "version": "3.25"
     }
+  },
+  "mm": {
+    "version": "mm-0f3cdac95",
+    "base": "unstable",
+    "source": "https://github.com/bet0x/valkey",
+    "commit": "0f3cdac95693ab2fbb797f41b33ee803b338b64b",
+    "url": "https://github.com/bet0x/valkey/archive/0f3cdac95693ab2fbb797f41b33ee803b338b64b.tar.gz",
+    "sha256": "660399a4f8733828776ebe680ed6288d27ccbcdf44a04b98bc57a7f52848daaf",
+    "debian": {
+      "version": "trixie"
+    },
+    "alpine": {
+      "version": "3.25"
+    }
   }
 }

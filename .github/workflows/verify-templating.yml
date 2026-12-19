@@ -31,7 +31,7 @@ jobs:
           fi
 
           # Create an array of changed versions
-          readarray -t versions < <(echo "$changed_files" | grep 'Dockerfile$' | sed 's|/[^/]*$||' | grep -oE '^([0-9]+\.[0-9]+|unstable)' | sort -u)
+          readarray -t versions < <(echo "$changed_files" | grep 'Dockerfile$' | sed 's|/[^/]*$||' | grep -oE '^([0-9]+\.[0-9]+|unstable|mm)' | sort -u)
 
           if [[ ${#versions[@]} -gt 0 ]]; then
             ./apply-templates.sh "${versions[@]}"

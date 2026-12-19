@@ -11,7 +11,8 @@ self="$(basename "$BASH_SOURCE")"
 cd "$(dirname "$(readlink -f "$BASH_SOURCE")")"
 
 if [ "$#" -eq 0 ]; then
-	versions="$(jq -r 'keys | map(@sh) | join(" ")' versions.json)"
+	# a fork build pinned to a commit (an entry with "commit", for example "mm") is not an official image
+	versions="$(jq -r 'with_entries(select(.value.commit | not)) | keys | map(@sh) | join(" ")' versions.json)"
 	eval "set -- $versions"
 fi
 

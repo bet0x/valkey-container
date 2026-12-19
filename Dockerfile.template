@@ -1,5 +1,7 @@
 {{ include ".template-helper-functions" -}}
 {{ include "valkey-sbom" -}}
+{{ # An entry of versions.json with "source" and "commit" is a build of a fork at a pinned commit (for example "mm"). -}}
+{{ # Its "base" is the upstream version whose build options it uses ("unstable" or "X.Y"). -}}
 {{ if env.variant == "alpine" then ( -}}
 FROM alpine:{{ .alpine.version }} AS base
 {{ ) else ( -}}
@@ -21,7 +23,7 @@ RUN set -eux; \
 		make \
 		musl-dev \
 		openssl-dev \
-{{ if env.version == "unstable" or ((env.version | split(".") | map(tonumber)) >= [9, 2]) then ( -}}
+{{ if (.base // env.version) == "unstable" or (((.base // env.version) | split(".") | map(tonumber)) >= [9, 2]) then ( -}}
 		pkgconf \
 		zstd-dev \
 		zstd-static \
@@ -49,11 +51,11 @@ RUN set -eux; \
 		libc6-dev \
 		libssl-dev \
 		libsystemd-dev \
-{{ if env.version == "unstable" or ((env.version | split(".") | map(tonumber)) >= [9, 2]) then ( -}}
+{{ if (.base // env.version) == "unstable" or (((.base // env.version) | split(".") | map(tonumber)) >= [9, 2]) then ( -}}
 		libzstd-dev \
 		pkg-config \
 {{ ) else "" end -}}
-{{ if .version == "unstable" or ( (.version | split(".") | .[0] | tonumber) * 100 + (.version | split(".") | .[1] | tonumber) ) >= 801 then ( -}}
+{{ if (.base // .version) == "unstable" or ( ((.base // .version) | split(".") | .[0] | tonumber) * 100 + ((.base // .version) | split(".") | .[1] | tonumber) ) >= 801 then ( -}}
 		g++ \
 {{ ) else "" end -}}
 		make \
@@ -100,16 +102,25 @@ RUN set -eux; \
 	sed -ri 's!cd jemalloc && ./configure !&'"$extraJemallocConfigureFlags"' !' /usr/src/valkey/deps/Makefile; \
 	grep -F "cd jemalloc && ./configure $extraJemallocConfigureFlags " /usr/src/valkey/deps/Makefile; \
 	\
-{{ if .version == "unstable" then ( -}}
+{{ if .commit then ( -}}
+# the tarball of a commit has no git metadata, so give the commit to "mkreleasehdr.sh" (for "valkey-server --version" and "INFO server")
+	grep -E '^GIT_SHA1=' /usr/src/valkey/src/mkreleasehdr.sh; \
+	grep -E '^GIT_DIRTY=' /usr/src/valkey/src/mkreleasehdr.sh; \
+	sed -ri -e 's!^GIT_SHA1=.*$!GIT_SHA1={{ .commit[0:8] }}!' -e 's!^GIT_DIRTY=.*$!GIT_DIRTY=0!' /usr/src/valkey/src/mkreleasehdr.sh; \
+	grep -E '^GIT_SHA1={{ .commit[0:8] }}$' /usr/src/valkey/src/mkreleasehdr.sh; \
+	grep -E '^GIT_DIRTY=0$' /usr/src/valkey/src/mkreleasehdr.sh; \
+	\
+{{ ) else "" end -}}
+{{ if (.base // .version) == "unstable" then ( -}}
 	echo "Unstable version detected — enabling USE_FAST_FLOAT"; \
 	export BUILD_TLS=yes USE_FAST_FLOAT=yes; \
-{{ ) elif ( (.version | split(".") | .[0] | tonumber) * 100 + (.version | split(".") | .[1] | tonumber) ) >= 801 then ( -}}
+{{ ) elif ( ((.base // .version) | split(".") | .[0] | tonumber) * 100 + ((.base // .version) | split(".") | .[1] | tonumber) ) >= 801 then ( -}}
 	echo "Version {{ .version }} is 8.1 or higher - enabling USE_FAST_FLOAT"; \
 	export BUILD_TLS=yes USE_FAST_FLOAT=yes; \
 {{ ) else ( -}}
 	export BUILD_TLS=yes; \
 {{ ) end -}}
-{{ if env.version == "unstable" or ((env.version | split(".") | map(tonumber)) >= [9, 2]) then ( -}}
+{{ if (.base // env.version) == "unstable" or (((.base // env.version) | split(".") | map(tonumber)) >= [9, 2]) then ( -}}
 	export BUILD_ZSTD=yes; \
 {{ ) else "" end -}}
 {{ if env.variant == "alpine" then ( -}}
@@ -152,14 +163,19 @@ RUN set -eux; \
 			),
 			licenses: [
 				"BSD-3-Clause"
-			]
+			],
+			# a fork build is not supplied by The Valkey Project
+			supplier: (if .source then "NOASSERTION" else null end)
 		} | valkey_sbom | tostring | @sh
 	}} \
 		| sed -e "s|@SPDX_CREATED@|$SPDX_CREATED|g" -e "s|@SPDX_UUID@|$SPDX_UUID|g" > /usr/local/valkey.spdx.json
 
 FROM base
 
-LABEL org.opencontainers.image.source="https://github.com/valkey-io/valkey"
+LABEL org.opencontainers.image.source="{{ .source // "https://github.com/valkey-io/valkey" }}"
+{{ if .commit then ( -}}
+LABEL org.opencontainers.image.revision="{{ .commit }}"
+{{ ) else "" end -}}
 
 # add our user and group first to make sure their IDs get assigned consistently, regardless of whatever dependencies get added
 {{ if env.variant == "alpine" then ( -}}
