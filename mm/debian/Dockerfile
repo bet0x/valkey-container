@@ -25,9 +25,9 @@ RUN set -eux; \
 	; \
 	rm -rf /var/lib/apt/lists/*
 
-ENV VALKEY_DOWNLOAD_SHA 19ab40c3c71d55159ed9b7cb13aebde412c2ab61d7f0940f6ab3a883a8fe13e7
+ENV VALKEY_DOWNLOAD_SHA 51c09e551ed239a093df5f9e4fcb49282a00842481183559ececb92e2f699261
 
-ADD "https://github.com/bet0x/valkey/archive/97041e82997f5205eca366c9c82d8f6d0467b96e.tar.gz" /valkey.tar.gz
+ADD "https://github.com/bet0x/valkey/archive/c419db1a57629a15c277551834397eac724b2432.tar.gz" /valkey.tar.gz
 
 RUN set -eux; \
 	\
@@ -63,8 +63,8 @@ RUN set -eux; \
 # the tarball of a commit has no git metadata, so give the commit to "mkreleasehdr.sh" (for "valkey-server --version" and "INFO server")
 	grep -E '^GIT_SHA1=' /usr/src/valkey/src/mkreleasehdr.sh; \
 	grep -E '^GIT_DIRTY=' /usr/src/valkey/src/mkreleasehdr.sh; \
-	sed -ri -e 's!^GIT_SHA1=.*$!GIT_SHA1=97041e82!' -e 's!^GIT_DIRTY=.*$!GIT_DIRTY=0!' /usr/src/valkey/src/mkreleasehdr.sh; \
-	grep -E '^GIT_SHA1=97041e82$' /usr/src/valkey/src/mkreleasehdr.sh; \
+	sed -ri -e 's!^GIT_SHA1=.*$!GIT_SHA1=c419db1a!' -e 's!^GIT_DIRTY=.*$!GIT_DIRTY=0!' /usr/src/valkey/src/mkreleasehdr.sh; \
+	grep -E '^GIT_SHA1=c419db1a$' /usr/src/valkey/src/mkreleasehdr.sh; \
 	grep -E '^GIT_DIRTY=0$' /usr/src/valkey/src/mkreleasehdr.sh; \
 	\
 	echo "Unstable version detected — enabling USE_FAST_FLOAT"; \
@@ -86,13 +86,13 @@ RUN set -eux; \
 	\
 	SPDX_CREATED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; \
 	SPDX_UUID="$(cat /proc/sys/kernel/random/uuid)"; \
-	echo '{"spdxVersion":"SPDX-2.3","dataLicense":"CC0-1.0","SPDXID":"SPDXRef-DOCUMENT","name":"valkey-server-sbom","documentNamespace":"https://valkey.io/spdxdocs/valkey-server-sbom-mm-97041e829-debian-trixie-@SPDX_UUID@","creationInfo":{"created":"@SPDX_CREATED@","creators":["Organization: The Valkey Project","Tool: valkey-container"]},"packages":[{"name":"valkey-server","versionInfo":"mm-97041e829","SPDXID":"SPDXRef-Package--valkey-server","supplier":"NOASSERTION","downloadLocation":"https://github.com/bet0x/valkey/archive/97041e82997f5205eca366c9c82d8f6d0467b96e.tar.gz","filesAnalyzed":false,"externalRefs":[{"referenceCategory":"PACKAGE-MANAGER","referenceType":"purl","referenceLocator":"pkg:generic/valkey-server@mm-97041e829?os_name=debian&os_version=trixie"}],"licenseDeclared":"BSD-3-Clause"}],"relationships":[{"spdxElementId":"SPDXRef-DOCUMENT","relationshipType":"DESCRIBES","relatedSpdxElement":"SPDXRef-Package--valkey-server"}]}' \
+	echo '{"spdxVersion":"SPDX-2.3","dataLicense":"CC0-1.0","SPDXID":"SPDXRef-DOCUMENT","name":"valkey-server-sbom","documentNamespace":"https://valkey.io/spdxdocs/valkey-server-sbom-mm-c419db1a5-debian-trixie-@SPDX_UUID@","creationInfo":{"created":"@SPDX_CREATED@","creators":["Organization: The Valkey Project","Tool: valkey-container"]},"packages":[{"name":"valkey-server","versionInfo":"mm-c419db1a5","SPDXID":"SPDXRef-Package--valkey-server","supplier":"NOASSERTION","downloadLocation":"https://github.com/bet0x/valkey/archive/c419db1a57629a15c277551834397eac724b2432.tar.gz","filesAnalyzed":false,"externalRefs":[{"referenceCategory":"PACKAGE-MANAGER","referenceType":"purl","referenceLocator":"pkg:generic/valkey-server@mm-c419db1a5?os_name=debian&os_version=trixie"}],"licenseDeclared":"BSD-3-Clause"}],"relationships":[{"spdxElementId":"SPDXRef-DOCUMENT","relationshipType":"DESCRIBES","relatedSpdxElement":"SPDXRef-Package--valkey-server"}]}' \
 		| sed -e "s|@SPDX_CREATED@|$SPDX_CREATED|g" -e "s|@SPDX_UUID@|$SPDX_UUID|g" > /usr/local/valkey.spdx.json
 
 FROM base
 
 LABEL org.opencontainers.image.source="https://github.com/bet0x/valkey"
-LABEL org.opencontainers.image.revision="97041e82997f5205eca366c9c82d8f6d0467b96e"
+LABEL org.opencontainers.image.revision="c419db1a57629a15c277551834397eac724b2432"
 
 # add our user and group first to make sure their IDs get assigned consistently, regardless of whatever dependencies get added
 RUN set -eux; \
@@ -112,7 +112,7 @@ RUN set -eux; \
 	rm -rf /var/lib/apt/lists/*
 
 # set after the user and runtime dependency layers so a version bump does not invalidate them
-ENV VALKEY_VERSION mm-97041e829
+ENV VALKEY_VERSION mm-c419db1a5
 
 # Install valkey built earlier
 COPY --from=build /usr/local /usr/local
