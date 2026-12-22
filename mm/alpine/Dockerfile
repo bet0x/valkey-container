@@ -39,9 +39,9 @@ RUN set -eux; \
 	cd /; \
 	rm -rf /tmp/libbacktrace
 
-ENV VALKEY_DOWNLOAD_SHA 2782e8029d12a33eafa2248aeb5ac950781661c8fb63fe016a7c74245377b73f
+ENV VALKEY_DOWNLOAD_SHA d4d1dcb0c274324c0a4fd1d3f84f8c83cb19251e103443fc4a8707473bb84dc1
 
-ADD "https://github.com/bet0x/valkey/archive/2a6fe25be4ab90f28156d4cf114cfe4069888d45.tar.gz" /valkey.tar.gz
+ADD "https://github.com/bet0x/valkey/archive/18d6775692a34ee68a7acb52336c88fd3ff6be0d.tar.gz" /valkey.tar.gz
 
 RUN set -eux; \
 	\
@@ -77,8 +77,8 @@ RUN set -eux; \
 # the tarball of a commit has no git metadata, so give the commit to "mkreleasehdr.sh" (for "valkey-server --version" and "INFO server")
 	grep -E '^GIT_SHA1=' /usr/src/valkey/src/mkreleasehdr.sh; \
 	grep -E '^GIT_DIRTY=' /usr/src/valkey/src/mkreleasehdr.sh; \
-	sed -ri -e 's!^GIT_SHA1=.*$!GIT_SHA1=2a6fe25b!' -e 's!^GIT_DIRTY=.*$!GIT_DIRTY=0!' /usr/src/valkey/src/mkreleasehdr.sh; \
-	grep -E '^GIT_SHA1=2a6fe25b$' /usr/src/valkey/src/mkreleasehdr.sh; \
+	sed -ri -e 's!^GIT_SHA1=.*$!GIT_SHA1=18d67756!' -e 's!^GIT_DIRTY=.*$!GIT_DIRTY=0!' /usr/src/valkey/src/mkreleasehdr.sh; \
+	grep -E '^GIT_SHA1=18d67756$' /usr/src/valkey/src/mkreleasehdr.sh; \
 	grep -E '^GIT_DIRTY=0$' /usr/src/valkey/src/mkreleasehdr.sh; \
 	\
 	echo "Unstable version detected — enabling USE_FAST_FLOAT"; \
@@ -100,13 +100,13 @@ RUN set -eux; \
 	\
 	SPDX_CREATED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; \
 	SPDX_UUID="$(cat /proc/sys/kernel/random/uuid)"; \
-	echo '{"spdxVersion":"SPDX-2.3","dataLicense":"CC0-1.0","SPDXID":"SPDXRef-DOCUMENT","name":"valkey-server-sbom","documentNamespace":"https://valkey.io/spdxdocs/valkey-server-sbom-mm-2a6fe25be-alpine-3.25-@SPDX_UUID@","creationInfo":{"created":"@SPDX_CREATED@","creators":["Organization: The Valkey Project","Tool: valkey-container"]},"packages":[{"name":"valkey-server","versionInfo":"mm-2a6fe25be","SPDXID":"SPDXRef-Package--valkey-server","supplier":"NOASSERTION","downloadLocation":"https://github.com/bet0x/valkey/archive/2a6fe25be4ab90f28156d4cf114cfe4069888d45.tar.gz","filesAnalyzed":false,"externalRefs":[{"referenceCategory":"PACKAGE-MANAGER","referenceType":"purl","referenceLocator":"pkg:generic/valkey-server@mm-2a6fe25be?os_name=alpine&os_version=3.25"}],"licenseDeclared":"BSD-3-Clause"}],"relationships":[{"spdxElementId":"SPDXRef-DOCUMENT","relationshipType":"DESCRIBES","relatedSpdxElement":"SPDXRef-Package--valkey-server"}]}' \
+	echo '{"spdxVersion":"SPDX-2.3","dataLicense":"CC0-1.0","SPDXID":"SPDXRef-DOCUMENT","name":"valkey-server-sbom","documentNamespace":"https://valkey.io/spdxdocs/valkey-server-sbom-mm-18d677569-alpine-3.25-@SPDX_UUID@","creationInfo":{"created":"@SPDX_CREATED@","creators":["Organization: The Valkey Project","Tool: valkey-container"]},"packages":[{"name":"valkey-server","versionInfo":"mm-18d677569","SPDXID":"SPDXRef-Package--valkey-server","supplier":"NOASSERTION","downloadLocation":"https://github.com/bet0x/valkey/archive/18d6775692a34ee68a7acb52336c88fd3ff6be0d.tar.gz","filesAnalyzed":false,"externalRefs":[{"referenceCategory":"PACKAGE-MANAGER","referenceType":"purl","referenceLocator":"pkg:generic/valkey-server@mm-18d677569?os_name=alpine&os_version=3.25"}],"licenseDeclared":"BSD-3-Clause"}],"relationships":[{"spdxElementId":"SPDXRef-DOCUMENT","relationshipType":"DESCRIBES","relatedSpdxElement":"SPDXRef-Package--valkey-server"}]}' \
 		| sed -e "s|@SPDX_CREATED@|$SPDX_CREATED|g" -e "s|@SPDX_UUID@|$SPDX_UUID|g" > /usr/local/valkey.spdx.json
 
 FROM base
 
 LABEL org.opencontainers.image.source="https://github.com/bet0x/valkey"
-LABEL org.opencontainers.image.revision="2a6fe25be4ab90f28156d4cf114cfe4069888d45"
+LABEL org.opencontainers.image.revision="18d6775692a34ee68a7acb52336c88fd3ff6be0d"
 
 # add our user and group first to make sure their IDs get assigned consistently, regardless of whatever dependencies get added
 RUN set -eux; \
@@ -128,7 +128,7 @@ RUN set -eux; \
 	;
 
 # set after the user and runtime dependency layers so a version bump does not invalidate them
-ENV VALKEY_VERSION mm-2a6fe25be
+ENV VALKEY_VERSION mm-18d677569
 
 # Install valkey built earlier
 COPY --from=build /usr/local /usr/local
