@@ -77,12 +77,12 @@
     }
   },
   "mm": {
-    "version": "mm-e0015532a",
+    "version": "mm-b956b2d45",
     "base": "unstable",
     "source": "https://github.com/bet0x/valkey",
-    "commit": "e0015532a",
-    "url": "https://github.com/bet0x/valkey/archive/e0015532a.tar.gz",
-    "sha256": "561fcc24a2549b1a4ad99398a1eb5b7e5730a541dd5ad2c5047c04ac5deb78ef",
+    "commit": "b956b2d45",
+    "url": "https://github.com/bet0x/valkey/archive/b956b2d45.tar.gz",
+    "sha256": "25284e1d3a7dbd396f4fdb7717e631ab7ea3235c1deec13d830b92f8ef80bb2d",
     "debian": {
       "version": "trixie"
     },
