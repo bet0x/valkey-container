@@ -1,6 +1,6 @@
 # Multi-master image (mm)
 
-The `mm` variant builds an image of the multi-master port of Valkey (https://github.com/bet0x/valkey) at a pinned
+The `mm` variant builds an image of the multi-master port of Valkey (https://github.com/bet0x/valkey-multimaster) at a pinned
 commit. It uses the same template as the official images: the same build flags (TLS, Zstandard, fast_float, systemd on
 Debian, libbacktrace on Alpine), the `valkey` user, `tini` and `docker-entrypoint.sh`, and the SBOM in
 `/usr/local/valkey.spdx.json`.
@@ -27,7 +27,7 @@ To move to another commit, change `version`, `commit`, `url` and `sha256`, then 
 Get the SHA256 with:
 
 ```sh
-curl -fsSL https://github.com/bet0x/valkey/archive/<commit>.tar.gz | sha256sum
+curl -fsSL https://github.com/bet0x/valkey-multimaster/archive/<commit>.tar.gz | sha256sum
 ```
 
 `versions.sh` keeps the `mm` entry (it is not in the Valkey hashes file) and only updates the base images.

@@ -7,7 +7,7 @@ and it was forked from [docker-library/redis](https://github.com/docker-library/
 
 ## Multi-master image (mm)
 
-The `mm` directory builds an image of the multi-master port of Valkey (https://github.com/bet0x/valkey) at a pinned
+The `mm` directory builds an image of the multi-master port of Valkey (https://github.com/bet0x/valkey-multimaster) at a pinned
 commit, from the same template. `examples/mm/docker-compose.yml` starts a mesh of three nodes. See [MM.md](MM.md).
 
 ```sh
