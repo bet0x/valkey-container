@@ -77,12 +77,12 @@
     }
   },
   "mm": {
-    "version": "mm-6e8b51615",
+    "version": "mm-43c9a65ec",
     "base": "unstable",
     "source": "https://github.com/bet0x/valkey-multimaster",
-    "commit": "6e8b51615",
-    "url": "https://github.com/bet0x/valkey-multimaster/archive/6e8b51615.tar.gz",
-    "sha256": "01120c083269d281bbbb81085724905ea777b49014e4c4dfc622e21cb5f783aa",
+    "commit": "43c9a65ec",
+    "url": "https://github.com/bet0x/valkey-multimaster/archive/43c9a65ec.tar.gz",
+    "sha256": "94211308b079891c28c073f9d3bf3e720b1c03c38ea264a469075fef348f43b7",
     "debian": {
       "version": "trixie"
     },
